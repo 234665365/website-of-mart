@@ -1,0 +1,2618 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SevenI | Online Shopping</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #ffffff;
+        }
+
+        /* =========================================
+   2. ANNOUNCEMENT BAR
+========================================= */
+
+        .announcement-bar {
+            width: 100%;
+            min-height: 37px;
+            background: linear-gradient(100deg, #0646a2, #063d8c);
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 0 36px;
+            color: #ffffff;
+            gap: 15px;
+
+            /* Keep the full-width blue shipping bar visible while scrolling. */
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        /* Free shipping text and truck icon */
+        .shipping-info {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            flex: 1 1 auto;
+            overflow: visible;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .shipping-marquee {
+            display: block;
+            min-width: 0;
+            overflow: hidden;
+            flex: 1 1 auto;
+        }
+
+        /* The message enters from the right and settles beside the truck. */
+        .shipping-marquee-track {
+            display: flex;
+            width: max-content;
+            align-items: center;
+            animation: shipping-message-cycle 8s ease-in-out infinite;
+            will-change: transform;
+        }
+
+        .shipping-marquee-track span {
+            display: inline-block;
+            padding-right: 24px;
+        }
+
+        @keyframes shipping-message-cycle {
+            0% {
+                transform: translateX(115%);
+                opacity: 0;
+            }
+
+            8% {
+                opacity: 1;
+            }
+
+            32% {
+                transform: translateX(0);
+                opacity: 1;
+            }
+
+            68% {
+                transform: translateX(0);
+                opacity: 1;
+            }
+
+            88% {
+                transform: translateX(-115%);
+                opacity: 0;
+            }
+
+            100% {
+                transform: translateX(-115%);
+                opacity: 0;
+            }
+        }
+
+        /* The truck waits on the left, then drives across and resets. */
+        .truck-icon {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            width: 23px;
+            height: 23px;
+            fill: #ffffff;
+            flex-shrink: 0;
+            z-index: 2;
+            transform: translateY(-50%);
+            animation: truck-drive-cycle 8s ease-in-out infinite;
+            will-change: transform;
+        }
+
+        @keyframes truck-drive-cycle {
+
+            0%,
+            66% {
+                transform: translate(0, -50%);
+            }
+
+            86% {
+                transform: translate(calc(100vw - 105px), -50%);
+            }
+
+            87%,
+            100% {
+                transform: translate(0, -50%);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            .shipping-marquee-track,
+            .truck-icon {
+                animation: none;
+            }
+
+            .shipping-marquee-track {
+                transform: none;
+                opacity: 1;
+            }
+        }
+
+        /* Announcement navigation links */
+
+        .announcement-links {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 11px;
+
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .announcement-links a {
+            color: #ffffff;
+            text-decoration: none;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .announcement-links a:hover {
+            opacity: 0.7;
+        }
+
+        .separator {
+            color: rgba(255, 255, 255, 0.55);
+        }
+
+        /* =========================================
+   3. POPUP MODALS
+========================================= */
+
+        /* Common background for all popup windows */
+
+        .modal {
+            display: none;
+
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+
+            background: rgba(0, 0, 0, 0.55);
+
+            justify-content: center;
+            align-items: center;
+
+            padding: 15px;
+        }
+
+        /* Display popup when active */
+
+        .modal.active {
+            display: flex;
+        }
+
+        /* Popup content box */
+
+        .modal-content {
+            width: 100%;
+            max-width: 380px;
+
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 25px;
+
+            position: relative;
+        }
+
+        /* Popup heading */
+
+        .modal-content h2 {
+            color: #123b75;
+            font-size: 21px;
+            margin-bottom: 12px;
+        }
+
+        /* Popup description */
+
+        .modal-content p {
+            color: #555555;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        /* Popup input */
+
+        .modal-content input {
+            width: 100%;
+            padding: 12px;
+
+            border: 1px solid #cccccc;
+            border-radius: 4px;
+
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        /* Popup button */
+
+        .modal-content button {
+            width: 100%;
+            padding: 12px;
+
+            border: none;
+            border-radius: 4px;
+
+            background: #0646a2;
+            color: #ffffff;
+
+            cursor: pointer;
+        }
+
+        .modal-content button:hover {
+            background: #063d8c;
+        }
+
+        /* Popup close icon */
+
+        .close-modal {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        /* Tracking result message */
+
+        #modal-message {
+            margin-top: 12px;
+            color: #0646a2;
+            font-size: 13px;
+        }
+
+        /* =========================================
+   4. MAIN HEADER
+========================================= */
+
+        .header {
+            width: 100%;
+            min-height: 80px;
+
+            padding: 0 36px;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            gap: 35px;
+
+            background: #ffffff;
+            border-bottom: 1px solid #f1f1f1;
+        }
+
+        /* =========================================
+   5. WEBSITE LOGO
+========================================= */
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+
+            flex-shrink: 0;
+            text-decoration: none;
+        }
+
+        /* Logo shopping bag icon */
+
+        .logo-icon {
+            width: 48px;
+            height: 55px;
+        }
+
+        /* Logo text */
+
+        .logo-text {
+            font-size: 40px;
+            font-weight: 800;
+
+            color: #174a9f;
+            letter-spacing: -1px;
+        }
+
+        /* =========================================
+   6. PRODUCT SEARCH BAR
+========================================= */
+
+        .search-box {
+            flex: 1;
+            max-width: 575px;
+            height: 47px;
+
+            display: flex;
+            align-items: center;
+
+            border: 2px solid #dce3ed;
+            border-radius: 30px;
+
+            overflow: hidden;
+
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Search input */
+
+        .search-box input {
+            flex: 1;
+            width: 100%;
+            height: 100%;
+
+            padding: 0 23px;
+
+            border: none;
+            outline: none;
+
+            font-size: 14px;
+            color: #333333;
+
+            background: transparent;
+        }
+
+        .search-box input::placeholder {
+            color: #555b68;
+        }
+
+        /* Search button */
+
+        .search-btn {
+            height: 47px;
+            width: 66px;
+
+            flex-shrink: 0;
+
+            border: none;
+            border-radius: 18px;
+
+            background: #0752b8;
+            color: #ffffff;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            cursor: pointer;
+            transition: background .3s;
+        }
+
+        .search-btn:hover {
+            background: #063d8c;
+        }
+
+        .search-btn svg {
+            width: 27px;
+            height: 27px;
+        }
+
+        /* Search message */
+
+        .search-message {
+            text-align: center;
+            padding: 15px;
+
+            font-size: 14px;
+            color: #174a9f;
+
+            display: none;
+        }
+
+        /* Contact button beside the search bar */
+        .contact-btn {
+            flex-shrink: 0;
+            min-height: 45px;
+            padding: 0 22px;
+            border: none;
+            border-radius: 24px;
+            background: #0752b8;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .2s ease;
+        }
+
+        .contact-btn:hover {
+            background: #063d8c;
+        }
+
+
+        /* Wishlist and cart number badges */
+
+        .count {
+            position: absolute;
+
+            top: -7px;
+            right: -8px;
+
+            min-width: 20px;
+            height: 20px;
+
+            padding: 0 5px;
+
+            border-radius: 50px;
+
+            background: #ff4b50;
+            color: #ffffff;
+
+            font-size: 12px;
+            font-weight: 600;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* =========================================
+   8. TABLET RESPONSIVE DESIGN
+========================================= */
+
+        @media (max-width: 900px) {
+
+            .header {
+                padding: 0 20px;
+                gap: 20px;
+            }
+
+            .logo {
+                gap: 9px;
+            }
+
+            .logo-text {
+                font-size: 32px;
+            }
+
+            .logo-icon {
+                width: 42px;
+            }
+
+            .header-actions {
+                gap: 19px;
+            }
+
+            .action-item svg {
+                width: 30px;
+                height: 30px;
+            }
+
+            .search-box {
+                max-width: 480px;
+            }
+        }
+
+        /* =========================================
+   9. MOBILE RESPONSIVE DESIGN
+========================================= */
+
+        @media (max-width: 600px) {
+
+            /* Announcement bar */
+
+            .announcement-bar {
+                padding: 9px 14px;
+                min-height: 38px;
+                flex-direction: row;
+                justify-content: flex-start;
+                gap: 8px;
+            }
+
+            .shipping-info {
+                font-size: 11px;
+                gap: 7px;
+                justify-content: flex-start;
+            }
+
+            .truck-icon {
+                width: 18px;
+                height: 18px;
+            }
+
+            .announcement-links {
+                display: none;
+            }
+
+            /* Main header */
+
+            .header {
+                min-height: auto;
+
+                padding: 12px 15px;
+
+                flex-wrap: wrap;
+                gap: 13px;
+            }
+
+            .logo {
+                gap: 8px;
+            }
+
+            .logo-icon {
+                width: 36px;
+                height: 40px;
+            }
+
+            .logo-text {
+                font-size: 29px;
+            }
+
+            /* Header icons */
+
+            .header-actions {
+                gap: 17px;
+            }
+
+            .action-item svg {
+                width: 26px;
+                height: 26px;
+            }
+
+            .count {
+                min-width: 17px;
+                height: 17px;
+
+                font-size: 10px;
+
+                top: -6px;
+                right: -7px;
+            }
+
+            /* Search bar moves to next row */
+
+            .search-box {
+                order: 3;
+
+                flex: 1 1 auto;
+                max-width: none;
+
+                height: 42px;
+            }
+
+            .contact-btn {
+                order: 4;
+                min-height: 42px;
+                padding: 0 15px;
+                font-size: 13px;
+            }
+
+            .search-box input {
+                padding: 0 15px;
+                font-size: 13px;
+            }
+
+            .search-btn {
+                height: 42px;
+                width: 52px;
+            }
+
+            .search-btn svg {
+                width: 23px;
+                height: 23px;
+            }
+        }
+
+        /* =========================================
+   10. EXTRA SMALL MOBILE
+========================================= */
+
+        @media (max-width: 350px) {
+
+            .announcement-bar {
+                padding: 8px 9px;
+                min-height: 35px;
+            }
+
+            .shipping-info {
+                font-size: 10px;
+                gap: 5px;
+            }
+
+            .header {
+                padding: 10px;
+            }
+
+            .logo-text {
+                font-size: 25px;
+            }
+
+            .logo-icon {
+                width: 31px;
+            }
+
+            .header-actions {
+                gap: 12px;
+            }
+
+            .action-item svg {
+                width: 23px;
+                height: 23px;
+            }
+        }
+
+        /* =====================================================
+   NAVIGATION MENU AND MEGA MENU STYLES (from 2.html)
+===================================================== */
+
+        /* =========================================
+   1. GLOBAL SETTINGS
+========================================= */
+
+
+        /* =========================================
+   3. CATEGORY ARROW
+========================================= */
+
+        .dropdown-link {
+            gap: 7px;
+        }
+
+        .arrow {
+            width: 0;
+            height: 0;
+
+            border-left: 5px solid transparent;
+            border-right: 5px solid transparent;
+            border-top: 6px solid #101d45;
+
+            transition: transform .3s;
+        }
+
+        .dropdown.open .arrow {
+            transform: rotate(180deg);
+        }
+
+
+        /* =========================================
+   4. MEGA MENU CONTAINER
+========================================= */
+
+        .mega-menu {
+            position: absolute;
+
+            top: 100%;
+            left: 200%;
+
+            width: min(950px, calc(100vw - 32px));
+
+            transform: translate(-50%, 12px);
+
+            background: #f5f5f5;
+
+            border: 1px solid #333;
+            border-radius: 11px;
+
+            padding: 35px 30px 30px;
+
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+
+            gap: 30px;
+
+            box-shadow: 0 5px 15px rgba(0, 0, 0, .06);
+
+            visibility: hidden;
+            opacity: 0;
+            pointer-events: none;
+
+            transition: opacity .25s, transform .25s, visibility .25s;
+        }
+
+        /* Open mega menu */
+
+        .dropdown.open .mega-menu {
+            visibility: visible;
+            opacity: 1;
+            pointer-events: auto;
+
+            transform: translate(-50%, 0);
+        }
+
+        /* Desktop hover support */
+
+        @media (min-width: 701px) {
+
+            .dropdown:hover .mega-menu {
+                visibility: visible;
+                opacity: 1;
+                pointer-events: auto;
+
+                transform: translate(-50%, 0);
+            }
+
+        }
+
+
+        /* =========================================
+   5. MEGA MENU COLUMNS
+========================================= */
+
+        .menu-column {
+            min-width: 0;
+        }
+
+        /* Column heading */
+
+        .menu-column h3 {
+            color: #222;
+            font-size: 14px;
+            font-weight: 700;
+
+            padding-bottom: 13px;
+            margin-bottom: 11px;
+
+            border-bottom: 1px solid #333;
+        }
+
+        /* Product category links */
+
+        .menu-column ul {
+            list-style: none;
+        }
+
+        .menu-column ul li {
+            margin-bottom: 13px;
+        }
+
+        .menu-column ul li a {
+            color: #505050;
+
+            font-size: 15px;
+            text-decoration: none;
+
+            transition: color .2s, padding .2s;
+        }
+
+        .menu-column ul li a:hover {
+            color: #ff5265;
+            padding-left: 5px;
+        }
+
+
+        /* =====================================================
+           11. MISSING NAVIGATION / MEGA-MENU STYLES
+           These styles complete the menu elements used in the HTML.
+        ===================================================== */
+
+        /* Hamburger button is hidden on desktop and shown on mobile. */
+        .menu-toggle {
+            display: none;
+            width: 42px;
+            height: 42px;
+            padding: 9px;
+            border: 1px solid #dce3ed;
+            border-radius: 8px;
+            background: #ffffff;
+            cursor: pointer;
+        }
+
+        .menu-toggle span {
+            display: block;
+            width: 100%;
+            height: 2px;
+            margin: 5px 0;
+            border-radius: 2px;
+            background: #102e69;
+            transition: transform .2s, opacity .2s;
+        }
+
+        /* Keep the mega menu centered below the Categories item. */
+        .mega-menu {
+            left: 50%;
+            max-height: min(75vh, 650px);
+            overflow-y: auto;
+        }
+
+        /* Promotional cards sit in a separate full-width row. */
+        .promo-grid {
+            grid-column: 1 / -1;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 5px;
+        }
+
+        .promo-card {
+            min-height: 135px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            padding: 15px;
+            border-radius: 9px;
+            background: #eaf2ff;
+            color: #123b75;
+            text-decoration: none;
+            isolation: isolate;
+        }
+
+        .promo-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background: linear-gradient(90deg, rgba(235, 244, 255, .98) 0%, rgba(235, 244, 255, .82) 52%, rgba(235, 244, 255, .08) 100%);
+        }
+
+        .promo-card img {
+            position: absolute;
+            inset: 0 0 0 auto;
+            width: 58%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -2;
+            transition: transform .35s;
+        }
+
+        .promo-card:hover img {
+            transform: scale(1.08);
+        }
+
+        .promo-info {
+            max-width: 70%;
+        }
+
+        .promo-info h4 {
+            font-size: 15px;
+            margin-bottom: 3px;
+        }
+
+        .promo-info p {
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .promo-info small {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: #d83d55;
+        }
+
+        .shop-now {
+            display: inline-block;
+            margin-top: 9px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .5px;
+        }
+
+        /* Small status message used by search, cart and wishlist actions. */
+        .search-message.show {
+            display: block;
+        }
+
+        /* Keyboard focus is visible for accessible navigation. */
+        a:focus-visible,
+        button:focus-visible,
+        input:focus-visible {
+            outline: 3px solid rgba(7, 82, 184, .35);
+            outline-offset: 3px;
+        }
+
+
+        /* =====================================================
+   FRESH VEGETABLES SECTION
+   These styles are scoped so they do not affect the header.
+===================================================== */
+        #fresh-vegetables {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 34px 20px 45px;
+        }
+
+
+        /* Vegetable section spacing is controlled inside the section, not on the whole page. */
+
+        /* MAIN VEGETABLE CONTAINER */
+        #fresh-vegetables .vegetable-container {
+            max-width: 1400px;
+            margin: auto;
+        }
+
+        /* CONTAINER HEADING */
+        #fresh-vegetables .vegetable-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            gap: 15px;
+        }
+
+        #fresh-vegetables .vegetable-heading h2 {
+            font-size: 28px;
+            color: #063d82;
+            font-weight: 700;
+        }
+
+        #fresh-vegetables .vegetable-heading p {
+            color: #777;
+            font-size: 14px;
+            margin-top: 6px;
+        }
+
+        /* VEGETABLE GRID */
+        #fresh-vegetables .vegetable-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 22px;
+        }
+
+        /* VEGETABLE CARD */
+        #fresh-vegetables .vegetable-card {
+            display: block;
+            text-decoration: none;
+            color: #102c50;
+            background: #fff;
+            border-radius: 15px;
+            padding: 12px;
+            overflow: hidden;
+            border: 1px solid #e8edf4;
+            box-shadow: 0 4px 15px rgba(0, 40, 90, 0.06);
+            transition: 0.3s ease;
+        }
+
+        #fresh-vegetables .vegetable-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 10px 25px rgba(0, 70, 150, 0.14);
+            border-color: #1768ce;
+        }
+
+        /* IMAGE */
+        #fresh-vegetables .vegetable-image {
+            width: 100%;
+            height: 190px;
+            background: #f5f7f9;
+            border-radius: 11px;
+            overflow: hidden;
+        }
+
+        #fresh-vegetables .vegetable-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        #fresh-vegetables .vegetable-card:hover img {
+            transform: scale(1.07);
+        }
+
+        /* CARD CONTENT */
+        #fresh-vegetables .vegetable-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 3px 4px;
+            gap: 8px;
+        }
+
+        #fresh-vegetables .vegetable-content h3 {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        /* ARROW BUTTON */
+        #fresh-vegetables .arrow-button {
+            width: 38px;
+            height: 38px;
+            min-width: 38px;
+            border-radius: 50%;
+            background: #0866cf;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 22px;
+            transition: 0.3s;
+        }
+
+        #fresh-vegetables .vegetable-card:hover #fresh-vegetables .arrow-button {
+            background: #063d82;
+            transform: translateX(3px);
+        }
+
+        /* TABLET */
+        @media (max-width: 1024px) {
+            #fresh-vegetables .vegetable-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 18px;
+            }
+
+            #fresh-vegetables .vegetable-image {
+                height: 180px;
+            }
+        }
+
+        /* MOBILE */
+        @media (max-width: 650px) {
+            body {
+                padding: 15px 10px;
+            }
+
+            #fresh-vegetables .vegetable-heading h2 {
+                font-size: 23px;
+            }
+
+            #fresh-vegetables .vegetable-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+
+            #fresh-vegetables .vegetable-card {
+                padding: 8px;
+                border-radius: 12px;
+            }
+
+            #fresh-vegetables .vegetable-image {
+                height: 145px;
+            }
+
+            #fresh-vegetables .vegetable-content {
+                padding-top: 11px;
+            }
+
+            #fresh-vegetables .vegetable-content h3 {
+                font-size: 14px;
+            }
+
+            #fresh-vegetables .arrow-button {
+                width: 30px;
+                height: 30px;
+                min-width: 30px;
+                font-size: 18px;
+            }
+        }
+
+        /* SMALL MOBILE */
+        @media (max-width: 360px) {
+            #fresh-vegetables .vegetable-image {
+                height: 115px;
+            }
+
+            #fresh-vegetables .vegetable-content h3 {
+                font-size: 12px;
+            }
+        }
+
+        #fresh-vegetables .vegetable-card:focus-visible {
+            outline: 3px solid #ff5265;
+            outline-offset: 3px;
+        }
+
+        #fresh-vegetables .vegetable-image img {
+            display: block;
+        }
+
+        @media (max-width: 650px) {
+            #fresh-vegetables {
+                padding: 24px 12px 35px;
+            }
+        }
+
+
+        /* =========================================
+   QUICK CATEGORY LINK BAR
+   Compact pill-style links shown below the main navigation.
+   On small screens, the links scroll horizontally.
+========================================= */
+        .quick-category-wrap {
+            width: 100%;
+            padding: 8px 18px 10px;
+            background: #fff;
+        }
+
+        .quick-category-bar {
+            max-width: 1180px;
+            min-height: 48px;
+            margin: 0 auto;
+            padding: 4px 8px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            white-space: nowrap;
+            border-radius: 22px;
+            background: linear-gradient(110deg, #edf5ff 0%, #e5f0ff 55%, #edf5ff 100%);
+            scrollbar-width: none;
+            box-shadow: 0 2px 10px rgba(27, 86, 155, .06);
+        }
+
+        .quick-category-bar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .quick-category-link {
+            flex: 0 0 auto;
+            min-height: 34px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 0 13px;
+            color: #23466f;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 18px;
+            transition: background .2s ease, color .2s ease, transform .2s ease;
+        }
+
+        .quick-category-link svg {
+            width: 16px;
+            height: 16px;
+            flex: 0 0 16px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .quick-category-link:hover {
+            color: #0754b8;
+            background: rgba(255, 255, 255, .8);
+            transform: translateY(-1px);
+        }
+
+        .quick-category-link.active {
+            color: #fff;
+            background: linear-gradient(135deg, #1675df, #0752b6);
+            box-shadow: 0 3px 8px rgba(7, 82, 182, .2);
+        }
+
+        .quick-category-divider {
+            width: 1px;
+            height: 18px;
+            flex: 0 0 1px;
+            background: #c8d9ef;
+        }
+
+        @media (max-width: 600px) {
+            .quick-category-wrap {
+                padding: 7px 10px 9px;
+            }
+
+            .quick-category-bar {
+                justify-content: flex-start;
+                min-height: 45px;
+                border-radius: 18px;
+            }
+
+            .quick-category-link {
+                padding: 0 11px;
+                font-size: 12px;
+            }
+        }
+
+
+        /* =========================================
+   SIMPLE SEVENI FOOTER
+   Clean, compact footer that adapts to mobile.
+========================================= */
+        .seveni-footer {
+            margin-top: 42px;
+            padding: 28px 20px 16px;
+            color: #dce8f8;
+            background: #102b4c;
+        }
+
+        .seveni-footer-inner {
+            max-width: 1180px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr;
+            gap: 28px;
+        }
+
+        .seveni-footer h3,
+        .seveni-footer h4 {
+            margin: 0 0 12px;
+            color: #fff;
+        }
+
+        .seveni-footer h3 {
+            font-size: 21px;
+            font-weight: 700;
+        }
+
+        .seveni-footer h4 {
+            font-size: 14px;
+            font-weight: 650;
+        }
+
+        .seveni-footer p {
+            max-width: 360px;
+            margin: 0;
+            color: #c2d2e6;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .seveni-footer-links {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .seveni-footer a {
+            width: fit-content;
+            color: #cbd9ea;
+            font-size: 13px;
+            text-decoration: none;
+            transition: color .2s ease;
+        }
+
+        .seveni-footer a:hover {
+            color: #fff;
+            text-decoration: underline;
+        }
+
+        .seveni-footer-bottom {
+            max-width: 1180px;
+            margin: 22px auto 0;
+            padding-top: 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            border-top: 1px solid rgba(220, 232, 248, .18);
+            color: #aebfd3;
+            font-size: 12px;
+        }
+
+        @media (max-width: 650px) {
+            .seveni-footer {
+                margin-top: 28px;
+                padding: 24px 16px 14px;
+            }
+
+            .seveni-footer-inner {
+                grid-template-columns: 1fr 1fr;
+                gap: 22px 16px;
+            }
+
+            .seveni-footer-about {
+                grid-column: 1 / -1;
+            }
+
+            .seveni-footer-bottom {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .seveni-footer-inner {
+                grid-template-columns: 1fr;
+            }
+
+            .seveni-footer-about {
+                grid-column: auto;
+            }
+        }
+
+
+        /* =========================================
+           FINAL RESPONSIVE POLISH
+        ========================================= */
+        .header {
+            min-width: 0;
+        }
+
+        .search-box {
+            min-width: 0;
+        }
+
+        .contact-btn {
+            white-space: nowrap;
+            box-shadow: 0 3px 10px rgba(7, 82, 184, .14);
+        }
+
+        @media (max-width: 600px) {
+            .header {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) auto;
+                align-items: center;
+                column-gap: 12px;
+                row-gap: 12px;
+                padding: 13px 14px;
+            }
+
+            .logo {
+                min-width: 0;
+            }
+
+            .header-actions {
+                justify-self: end;
+            }
+
+            .search-box {
+                grid-column: 1 / 2;
+                grid-row: 2;
+                width: 100%;
+                min-width: 0;
+                order: initial;
+            }
+
+            .contact-btn {
+                grid-column: 2 / 3;
+                grid-row: 2;
+                order: initial;
+                min-height: 42px;
+                padding: 0 16px;
+                border-radius: 12px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .header {
+                padding: 11px 10px;
+                column-gap: 8px;
+            }
+
+            .logo-text {
+                font-size: 24px;
+            }
+
+            .contact-btn {
+                padding: 0 12px;
+                font-size: 12px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            .shipping-marquee-track,
+            .truck-icon {
+                animation: none;
+            }
+
+            .shipping-marquee-track {
+                transform: none;
+                opacity: 1;
+            }
+        }
+
+
+        /* =====================================================
+           COMPLETE RESPONSIVE LAYOUT
+           Desktop, laptop, tablet and mobile adjustments.
+           These final rules override earlier fixed spacing where needed.
+        ===================================================== */
+
+        html {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        img,
+        svg,
+        video {
+            max-width: 100%;
+        }
+
+        img {
+            height: auto;
+        }
+
+        button,
+        input,
+        select,
+        textarea {
+            max-width: 100%;
+            font: inherit;
+        }
+
+        .announcement-bar {
+            width: 100%;
+            min-width: 0;
+            padding-left: clamp(10px, 3vw, 36px);
+            padding-right: clamp(10px, 3vw, 36px);
+        }
+
+        .header {
+            width: 100%;
+            min-width: 0;
+            padding-left: clamp(12px, 3vw, 36px);
+            padding-right: clamp(12px, 3vw, 36px);
+        }
+
+        .logo,
+        .search-box,
+        .search-box input,
+        .quick-category-wrap,
+        .quick-category-bar,
+        #fresh-vegetables,
+        #fresh-vegetables .vegetable-container,
+        .seveni-footer,
+        .seveni-footer-inner {
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .quick-category-wrap {
+            padding-left: clamp(8px, 2vw, 18px);
+            padding-right: clamp(8px, 2vw, 18px);
+        }
+
+        #fresh-vegetables {
+            width: 100%;
+            padding-left: clamp(12px, 2.5vw, 24px);
+            padding-right: clamp(12px, 2.5vw, 24px);
+        }
+
+        #fresh-vegetables .vegetable-grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        #fresh-vegetables .vegetable-image {
+            height: clamp(130px, 16vw, 210px);
+        }
+
+        #fresh-vegetables .vegetable-image img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .seveni-footer {
+            width: 100%;
+        }
+
+        .seveni-footer-inner,
+        .seveni-footer-bottom {
+            width: 100%;
+        }
+
+        /* Medium laptops and tablets */
+        @media (max-width: 1024px) {
+            .header {
+                gap: 18px;
+            }
+
+            .logo-text {
+                font-size: clamp(27px, 3.2vw, 34px);
+            }
+
+            .search-box {
+                flex: 1 1 280px;
+            }
+
+            .contact-btn {
+                padding-left: 17px;
+                padding-right: 17px;
+            }
+
+            #fresh-vegetables .vegetable-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 18px;
+            }
+
+            #fresh-vegetables .vegetable-image {
+                height: clamp(145px, 20vw, 190px);
+            }
+
+            .mega-menu {
+                width: min(900px, calc(100vw - 24px));
+                gap: 20px;
+                padding: 25px 20px;
+            }
+        }
+
+        /* Tablets and large phones */
+        @media (max-width: 768px) {
+            .announcement-bar {
+                padding-top: 7px;
+                padding-bottom: 7px;
+            }
+
+            .header {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) auto;
+                gap: 12px;
+                padding-top: 12px;
+                padding-bottom: 12px;
+            }
+
+            .logo {
+                grid-column: 1;
+                grid-row: 1;
+            }
+
+            .logo-icon {
+                width: 38px;
+                height: 43px;
+            }
+
+            .logo-text {
+                font-size: clamp(25px, 4vw, 31px);
+            }
+
+            .search-box {
+                grid-column: 1;
+                grid-row: 2;
+                width: 100%;
+                max-width: none;
+                margin: 0;
+            }
+
+            .contact-btn {
+                grid-column: 2;
+                grid-row: 2;
+                align-self: stretch;
+                min-height: 42px;
+            }
+
+            .quick-category-wrap {
+                padding-top: 7px;
+                padding-bottom: 8px;
+            }
+
+            .quick-category-bar {
+                justify-content: flex-start;
+                border-radius: 14px;
+            }
+
+            #fresh-vegetables {
+                padding-top: 26px;
+                padding-bottom: 34px;
+            }
+
+            #fresh-vegetables .vegetable-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 15px;
+            }
+
+            #fresh-vegetables .vegetable-image {
+                height: clamp(145px, 27vw, 205px);
+            }
+
+            .seveni-footer-inner {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 22px 18px;
+            }
+
+            .seveni-footer-about {
+                grid-column: 1 / -1;
+            }
+        }
+
+        /* Mobile phones */
+        @media (max-width: 600px) {
+            .announcement-bar {
+                min-height: 38px;
+                padding: 7px 12px;
+                gap: 6px;
+            }
+
+            .shipping-info {
+                width: 100%;
+                flex: 1 1 100%;
+                gap: 7px;
+                font-size: 11px;
+            }
+
+            .shipping-marquee {
+                width: 100%;
+            }
+
+            .truck-icon {
+                width: 18px;
+                height: 18px;
+            }
+
+            .header {
+                grid-template-columns: minmax(0, 1fr) auto;
+                column-gap: 9px;
+                row-gap: 11px;
+                padding: 12px;
+            }
+
+            .logo {
+                gap: 7px;
+            }
+
+            .logo-icon {
+                width: 34px;
+                height: 39px;
+            }
+
+            .logo-text {
+                font-size: 27px;
+            }
+
+            .search-box {
+                height: 42px;
+                min-width: 0;
+            }
+
+            .search-box input {
+                min-width: 0;
+                padding: 0 12px;
+                font-size: 13px;
+            }
+
+            .search-btn {
+                width: 46px;
+                height: 42px;
+                flex: 0 0 46px;
+            }
+
+            .contact-btn {
+                min-height: 42px;
+                padding: 0 13px;
+                font-size: 12px;
+                white-space: nowrap;
+            }
+
+            .search-message {
+                padding: 12px;
+                overflow-wrap: anywhere;
+            }
+
+            .quick-category-wrap {
+                padding: 7px 9px 8px;
+            }
+
+            .quick-category-bar {
+                min-height: 43px;
+                gap: 3px;
+                padding: 4px 5px;
+            }
+
+            .quick-category-link {
+                min-height: 33px;
+                padding: 0 9px;
+                gap: 5px;
+                font-size: 11px;
+            }
+
+            .quick-category-link svg {
+                width: 14px;
+                height: 14px;
+                flex-basis: 14px;
+            }
+
+            #fresh-vegetables {
+                padding: 22px 11px 30px;
+            }
+
+            #fresh-vegetables .vegetable-heading {
+                align-items: flex-start;
+                margin-bottom: 17px;
+            }
+
+            #fresh-vegetables .vegetable-heading h2 {
+                font-size: clamp(21px, 5vw, 25px);
+            }
+
+            #fresh-vegetables .vegetable-heading p {
+                font-size: 12px;
+                line-height: 1.5;
+            }
+
+            #fresh-vegetables .vegetable-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 11px;
+            }
+
+            #fresh-vegetables .vegetable-card {
+                min-width: 0;
+                padding: 8px;
+                border-radius: 11px;
+            }
+
+            #fresh-vegetables .vegetable-image {
+                height: clamp(112px, 32vw, 165px);
+            }
+
+            #fresh-vegetables .vegetable-content {
+                align-items: center;
+                padding: 10px 1px 2px;
+                gap: 5px;
+            }
+
+            #fresh-vegetables .vegetable-content h3 {
+                min-width: 0;
+                font-size: 13px;
+                line-height: 1.3;
+                overflow-wrap: anywhere;
+            }
+
+            #fresh-vegetables .arrow-button {
+                width: 29px;
+                height: 29px;
+                min-width: 29px;
+                font-size: 17px;
+            }
+
+            .seveni-footer {
+                margin-top: 25px;
+                padding: 23px 14px 14px;
+            }
+
+            .seveni-footer-inner {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 20px 13px;
+            }
+
+            .seveni-footer-about {
+                grid-column: 1 / -1;
+            }
+
+            .seveni-footer p,
+            .seveni-footer a {
+                overflow-wrap: anywhere;
+            }
+
+            .seveni-footer-bottom {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 7px;
+                line-height: 1.5;
+            }
+
+            .modal {
+                padding: 12px;
+            }
+
+            .modal-content {
+                width: 100%;
+                max-width: 380px;
+                padding: 22px 17px;
+            }
+        }
+
+        /* Narrow phones */
+        @media (max-width: 380px) {
+            .announcement-bar {
+                padding-left: 8px;
+                padding-right: 8px;
+            }
+
+            .header {
+                padding: 10px;
+                column-gap: 7px;
+            }
+
+            .logo-icon {
+                width: 30px;
+                height: 35px;
+            }
+
+            .logo-text {
+                font-size: 24px;
+            }
+
+            .contact-btn {
+                padding: 0 10px;
+                font-size: 11px;
+            }
+
+            .search-box input {
+                padding-left: 9px;
+                font-size: 12px;
+            }
+
+            .quick-category-link {
+                padding: 0 8px;
+                font-size: 10px;
+            }
+
+            #fresh-vegetables .vegetable-grid {
+                gap: 8px;
+            }
+
+            #fresh-vegetables .vegetable-card {
+                padding: 6px;
+            }
+
+            #fresh-vegetables .vegetable-image {
+                height: 112px;
+            }
+
+            #fresh-vegetables .vegetable-content h3 {
+                font-size: 12px;
+            }
+
+            .seveni-footer-inner {
+                gap: 18px 10px;
+            }
+        }
+
+        /* Very small screens: avoid cramped two-column cards. */
+        @media (max-width: 330px) {
+            .header {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .logo {
+                grid-column: 1;
+                grid-row: 1;
+            }
+
+            .search-box {
+                grid-column: 1;
+                grid-row: 2;
+            }
+
+            .contact-btn {
+                grid-column: 1;
+                grid-row: 3;
+                justify-self: start;
+            }
+
+            #fresh-vegetables .vegetable-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            #fresh-vegetables .vegetable-image {
+                height: 190px;
+            }
+
+            .seveni-footer-inner {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .seveni-footer-about {
+                grid-column: auto;
+            }
+        }
+
+
+        /* Search filtering: hide products that do not match the query. */
+        #fresh-vegetables .vegetable-card[hidden] {
+            display: none !important;
+        }
+
+        \n
+    </style>
+</head>
+
+<body>
+    <!-- =========================================
+     11. ANNOUNCEMENT BAR HTML
+========================================= -->
+
+    <div class="announcement-bar">
+
+        <!-- Free shipping information -->
+
+        <div class="shipping-info">
+
+            <!-- Truck SVG icon -->
+
+            <svg class="truck-icon" viewBox="0 0 24 24">
+
+                <path
+                    d="M3 5h12a2 2 0 0 1 2 2v2h2.5a2 2 0 0 1 1.6.8l1.5 2a2 2 0 0 1 .4 1.2V17h-2.2a3 3 0 0 1-5.8 0H9a3 3 0 0 1-5.8 0H1V7a2 2 0 0 1 2-2zm14 6v3h5v-.8L20 11h-3zM6 15a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm12 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z" />
+
+            </svg>
+
+            <div class="shipping-marquee" aria-label="Free Shipping on Orders Above $50">
+                <div class="shipping-marquee-track">
+                    <span>Free Shipping on Orders Above $50</span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Announcement navigation links -->
+
+        <div class="announcement-links">
+
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================================
+     12. TRACK ORDER POPUP
+========================================= -->
+
+    <div class="modal" id="track-modal">
+
+        <div class="modal-content">
+
+            <!-- Close popup -->
+
+            <span class="close-modal">&times;</span>
+
+            <h2>Track Your Order</h2>
+
+            <p>Enter your order number to check your order status.</p>
+
+            <!-- Tracking form -->
+
+            <form id="tracking-form">
+
+                <input type="text" id="order-number" placeholder="Enter Order Number" required>
+
+                <button type="submit">Track Order</button>
+
+            </form>
+
+            <!-- Tracking result -->
+
+            <div id="modal-message"></div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================================
+     13. HELP POPUP
+========================================= -->
+
+    <div class="modal" id="help-modal">
+
+        <div class="modal-content">
+
+            <span class="close-modal">&times;</span>
+
+            <h2>How Can We Help?</h2>
+
+            <p>
+                Need assistance with your order, shipping, or returns?
+                Contact our customer support team.
+            </p>
+
+            <button id="contact-support">
+                Contact Support
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================================
+     14. MAIN E-COMMERCE HEADER
+========================================= -->
+
+    <header class="header" id="top">
+
+
+        <!-- WEBSITE LOGO -->
+
+        <a href="/" class="logo">
+
+            <svg class="logo-icon" viewBox="0 0 55 60" xmlns="http://www.w3.org/2000/svg">
+
+                <path d="M17 18V13C17 5 22 2 28 2C34 2 39 5 39 13V18" fill="none" stroke="#0870e8" stroke-width="3.5"
+                    stroke-linecap="round" />
+
+                <path d="M11 17L4 49Q3 54 9 55H45Q51 54 50 49L44 17Z" fill="#0870e8" />
+
+                <path d="M11 17L27 25L44 17L50 49Q51 54 45 55H9Q3 54 4 49Z" fill="#0961d5" />
+
+                <path d="M11 17L27 25L44 17L27 45Z" fill="#1682fa" opacity=".9" />
+
+                <path d="M27 25V45" stroke="#0752b8" stroke-width="1.5" />
+
+                <path d="M27 25L44 17" stroke="#fff" stroke-width="1" opacity=".3" />
+
+            </svg>
+
+            <span class="logo-text">SevenI</span>
+
+        </a>
+
+
+        <!-- =====================================
+         PRODUCT SEARCH BAR
+    ====================================== -->
+
+        <form class="search-box" id="search-form">
+
+            <input type="search" id="search-input" placeholder="Enter your product name..." autocomplete="off">
+
+            <button type="submit" class="search-btn" aria-label="Search">
+
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+
+                    <circle cx="10.8" cy="10.8" r="7.5" />
+
+                    <path d="M16.5 16.5L22 22" />
+
+                </svg>
+
+            </button>
+
+        </form>
+
+        <!-- CONTACT BUTTON: displayed immediately to the right of search -->
+        <button type="button" class="contact-btn" id="open-contact">Contact</button>
+
+    </header>
+
+
+    <!-- Search result message -->
+
+    <div class="search-message" id="search-message"></div>
+
+
+
+    <!-- =========================================
+         QUICK CATEGORY LINKS
+         The active item is Vegetables. Change the
+         href values to your own category page URLs.
+    ========================================== -->
+    <nav class="quick-category-wrap" aria-label="Popular shopping categories">
+        <div class="quick-category-bar">
+            <a class="quick-category-link" href="index.html">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
+                    <path d="M9 21v-6h6v6" />
+                </svg>
+                <span>Home</span>
+            </a>
+            <span class="quick-category-divider" aria-hidden="true"></span>
+            <a class="quick-category-link active" href="VEGETABLES.html" aria-current="page">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20.5 3.5C12 3.5 5 7 4 14c-.4 3 1.7 5.5 4.8 5.5 7 0 11.7-7.5 11.7-16z" />
+                    <path d="M3 22c3-7 7-10 13-13" />
+                </svg>
+                <span>Vegetables</span>
+            </a>
+            <span class="quick-category-divider" aria-hidden="true"></span>
+            <a class="quick-category-link" href="fruits.html">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 7c-5-3-9 1-8 7 1 5 4 8 8 7 4 1 7-2 8-7 1-6-3-10-8-7z" />
+                    <path d="M12 7c0-3 2-5 5-5" />
+                </svg>
+                <span>Fruits</span>
+            </a>
+            <span class="quick-category-divider" aria-hidden="true"></span>
+            <a class="quick-category-link" href="Food_Grains.html">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 10h18l-2 10H5z" />
+                    <path d="M5 10 8 4h8l3 6" />
+                    <path d="M9 14v2m6-2v2" />
+                </svg>
+                <span>Food &amp; Grains</span>
+            </a>
+            <span class="quick-category-divider" aria-hidden="true"></span>
+            <a class="quick-category-link" href="Meat_Seafood.html">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 12c3-5 9-7 14-4l4 4-4 4c-5 3-11 1-14-4z" />
+                    <path d="m17 8 3-3m-3 11 3 3" />
+                    <circle cx="8" cy="11" r="1" />
+                </svg>
+                <span>Meat &amp; Seafood</span>
+            </a>
+            <span class="quick-category-divider" aria-hidden="true"></span>
+            <a class="quick-category-link" href="DairyEggs.html">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M8 3h8l2 4v14H6V7z" />
+                    <path d="M8 3v4h8V3M9 12h6" />
+                </svg>
+                <span>Dairy &amp; Eggs</span>
+            </a>
+            <span class="quick-category-divider" aria-hidden="true"></span>
+            <a class="quick-category-link" href="bakery.html">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 10c-2-3 1-6 4-5 2-3 6-3 8 0 4-1 6 3 4 6v8H4z" />
+                    <path d="M8 10v2m4-3v3m4-3v3" />
+                </svg>
+                <span>Bakery</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- =========================================
+         MOBILE BOTTOM NAVIGATION
+         Visible only on mobile screens.
+         Each button reuses an existing website action.
+    ========================================= -->
+    <!-- FRESH VEGETABLE CATEGORY SECTION -->
+    <section class="vegetable-container" id="fresh-vegetables" aria-labelledby="fresh-vegetables-title">
+
+        <div class="vegetable-heading">
+            <div>
+                <h2 id="fresh-vegetables-title">Fresh Vegetables</h2>
+                <p>Explore our fresh and healthy vegetable collection</p>
+            </div>
+        </div>
+
+        <div class="vegetable-grid" id="vegetableGrid">
+
+            <!-- 1. TOMATOES -->
+            <a href="products.html?category=tomatoes" class="vegetable-card">
+                <div class="vegetable-image">
+                    <img src="https://images.unsplash.com/photo-1546094096-0df4bcaaa337?w=600" alt="Tomatoes"
+                        loading="lazy">
+                </div>
+                <div class="vegetable-content">
+                    <h3>Tomatoes</h3>
+                    <span class="arrow-button">›</span>
+                </div>
+            </a>
+
+            <!-- 2. POTATOES -->
+            <a href="products.html?category=potatoes" class="vegetable-card">
+                <div class="vegetable-image">
+                    <img src="https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=600" alt="Potatoes"
+                        loading="lazy">
+                </div>
+                <div class="vegetable-content">
+                    <h3>Potatoes</h3>
+                    <span class="arrow-button">›</span>
+                </div>
+            </a>
+
+            <!-- 3. ONIONS -->
+            <a href="products.html?category=onions" class="vegetable-card">
+                <div class="vegetable-image">
+                    <img src="https://images.unsplash.com/photo-1508747703725-719777637510?w=600" alt="Onions"
+                        loading="lazy">
+                </div>
+                <div class="vegetable-content">
+                    <h3>Onions</h3>
+                    <span class="arrow-button">›</span>
+                </div>
+            </a>
+
+            <!-- 4. CARROTS -->
+            <a href="products.html?category=carrots" class="vegetable-card">
+                <div class="vegetable-image">
+                    <img src="https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?w=600" alt="Carrots"
+                        loading="lazy">
+                </div>
+                <div class="vegetable-content">
+                    <h3>Carrots</h3>
+                    <span class="arrow-button">›</span>
+                </div>
+            </a>
+
+            <!-- 5. SPINACH -->
+            <a href="products.html?category=spinach" class="vegetable-card">
+                <div class="vegetable-image">
+                    <img src="https://images.unsplash.com/photo-1576045057995-568f588f82fb?w=600" alt="Spinach"
+                        loading="lazy">
+                </div>
+                <div class="vegetable-content">
+                    <h3>Spinach</h3>
+                    <span class="arrow-button">›</span>
+                </div>
+            </a>
+
+            <!-- 6. BROCCOLI -->
+            <a href="products.html?category=broccoli" class="vegetable-card">
+                <div class="vegetable-image">
+                    <img src="https://images.unsplash.com/photo-1459411621453-7b03977f4bfc?w=600" alt="Broccoli"
+                        loading="lazy">
+                </div>
+                <div class="vegetable-content">
+                    <h3>Broccoli</h3>
+                    <span class="arrow-button">›</span>
+                </div>
+            </a>
+
+            <!-- 7. CAULIFLOWER -->
+            <a href="products.html?category=cauliflower" class="vegetable-card">
+                <div class="vegetable-image">
+                    <img src="https://images.unsplash.com/photo-1568584711271-6c929fb49e9e?w=600" alt="Cauliflower"
+                        loading="lazy">
+                </div>
+                <div class="vegetable-content">
+                    <h3>Cauliflower</h3>
+                    <span class="arrow-button">›</span>
+                </div>
+            </a>
+
+            <!-- 8. CAPSICUM -->
+            <a href="products.html?category=capsicum" class="vegetable-card">
+                <div class="vegetable-image">
+                    <img src="https://images.unsplash.com/photo-1563565375-f3fdfdbefa83?w=600" alt="Capsicum"
+                        loading="lazy">
+                </div>
+                <div class="vegetable-content">
+                    <h3>Capsicum</h3>
+                    <span class="arrow-button">›</span>
+                </div>
+            </a>
+
+            <!-- 9. CABBAGE -->
+            <a href="products.html?category=cabbage" class="vegetable-card">
+                <div class="vegetable-image">
+                    <img src="https://images.unsplash.com/photo-1594282486552-05b4d80fbb9f?w=600" alt="Cabbage"
+                        loading="lazy">
+                </div>
+                <div class="vegetable-content">
+                    <h3>Cabbage</h3>
+                    <span class="arrow-button">›</span>
+                </div>
+            </a>
+
+            <!-- 10. CUCUMBER -->
+            <a href="products.html?category=cucumber" class="vegetable-card">
+                <div class="vegetable-image">
+                    <img src="https://images.unsplash.com/photo-1604977042946-1eecc30f269e?w=600" alt="Cucumber"
+                        loading="lazy">
+                </div>
+                <div class="vegetable-content">
+                    <h3>Cucumber</h3>
+                    <span class="arrow-button">›</span>
+                </div>
+            </a>
+
+            <!-- 11. EGGPLANT -->
+            <a href="products.html?category=eggplant" class="vegetable-card">
+                <div class="vegetable-image">
+                    <img src="https://images.unsplash.com/photo-1650468560378-8a8f3a5f8c23?w=600" alt="Eggplant"
+                        loading="lazy">
+                </div>
+                <div class="vegetable-content">
+                    <h3>Eggplant</h3>
+                    <span class="arrow-button">›</span>
+                </div>
+            </a>
+
+            <!-- 12. GARLIC -->
+            <a href="products.html?category=garlic" class="vegetable-card">
+                <div class="vegetable-image">
+                    <img src="https://images.unsplash.com/photo-1540148426945-6cf22a6b2383?w=600" alt="Garlic"
+                        loading="lazy">
+                </div>
+                <div class="vegetable-content">
+                    <h3>Garlic</h3>
+                    <span class="arrow-button">›</span>
+                </div>
+            </a>
+
+            <!-- 13. GINGER -->
+            <a href="products.html?category=ginger" class="vegetable-card">
+                <div class="vegetable-image">
+                    <img src="https://images.unsplash.com/photo-1615485290382-441e4d049cb5?w=600" alt="Ginger"
+                        loading="lazy">
+                </div>
+                <div class="vegetable-content">
+                    <h3>Ginger</h3>
+                    <span class="arrow-button">›</span>
+                </div>
+            </a>
+
+            <!-- 14. RADISH -->
+            <a href="products.html?category=radish" class="vegetable-card">
+                <div class="vegetable-image">
+                    <img src="https://images.unsplash.com/photo-1582515073490-39981397c445?w=600" alt="Radish"
+                        loading="lazy">
+                </div>
+                <div class="vegetable-content">
+                    <h3>Radish</h3>
+                    <span class="arrow-button">›</span>
+                </div>
+            </a>
+
+            <!-- 15. BEETROOT -->
+            <a href="products.html?category=beetroot" class="vegetable-card">
+                <div class="vegetable-image">
+                    <img src="https://images.unsplash.com/photo-1593105544559-ecb03bf76f82?w=600" alt="Beetroot"
+                        loading="lazy">
+                </div>
+                <div class="vegetable-content">
+                    <h3>Beetroot</h3>
+                    <span class="arrow-button">›</span>
+                </div>
+            </a>
+
+            <!-- 16. GREEN PEAS -->
+            <a href="products.html?category=peas" class="vegetable-card">
+                <div class="vegetable-image">
+                    <img src="https://images.unsplash.com/photo-1587735243615-c03f25aaff15?w=600" alt="Green Peas"
+                        loading="lazy">
+                </div>
+                <div class="vegetable-content">
+                    <h3>Green Peas</h3>
+                    <span class="arrow-button">›</span>
+                </div>
+            </a>
+
+            <!-- 17. GREEN BEANS -->
+            <a href="products.html?category=green-beans" class="vegetable-card">
+                <div class="vegetable-image">
+                    <img src="https://images.unsplash.com/photo-1567375698348-5d9d5ae99de0?w=600" alt="Green Beans"
+                        loading="lazy">
+                </div>
+                <div class="vegetable-content">
+                    <h3>Green Beans</h3>
+                    <span class="arrow-button">›</span>
+                </div>
+            </a>
+
+            <!-- 18. CORN -->
+            <a href="products.html?category=corn" class="vegetable-card">
+                <div class="vegetable-image">
+                    <img src="https://images.unsplash.com/photo-1551754655-cd27e38d2076?w=600" alt="Sweet Corn"
+                        loading="lazy">
+                </div>
+                <div class="vegetable-content">
+                    <h3>Sweet Corn</h3>
+                    <span class="arrow-button">›</span>
+                </div>
+            </a>
+
+            <!-- 19. PUMPKIN -->
+            <a href="products.html?category=pumpkin" class="vegetable-card">
+                <div class="vegetable-image">
+                    <img src="https://images.unsplash.com/photo-1509622905150-fa66d3904f7e?w=600" alt="Pumpkin"
+                        loading="lazy">
+                </div>
+                <div class="vegetable-content">
+                    <h3>Pumpkin</h3>
+                    <span class="arrow-button">›</span>
+                </div>
+            </a>
+
+            <!-- 20. SWEET POTATO -->
+            <a href="products.html?category=sweet-potato" class="vegetable-card">
+                <div class="vegetable-image">
+                    <img src="https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=600" alt="Sweet Potato"
+                        loading="lazy">
+                </div>
+                <div class="vegetable-content">
+                    <h3>Sweet Potato</h3>
+                    <span class="arrow-button">›</span>
+                </div>
+            </a>
+
+            <!-- 21. OKRA -->
+            <a href="products.html?category=okra" class="vegetable-card">
+                <div class="vegetable-image">
+                    <img src="https://images.unsplash.com/photo-1597362925123-77861d3fbac7?w=600" alt="Okra"
+                        loading="lazy">
+                </div>
+                <div class="vegetable-content">
+                    <h3>Okra</h3>
+                    <span class="arrow-button">›</span>
+                </div>
+            </a>
+
+            <!-- 22. MUSHROOMS -->
+            <a href="products.html?category=mushrooms" class="vegetable-card">
+                <div class="vegetable-image">
+                    <img src="https://images.unsplash.com/photo-1504545102780-26774c1bb073?w=600" alt="Mushrooms"
+                        loading="lazy">
+                </div>
+                <div class="vegetable-content">
+                    <h3>Mushrooms</h3>
+                    <span class="arrow-button">›</span>
+                </div>
+            </a>
+
+            <!-- 23. LETTUCE -->
+            <a href="products.html?category=lettuce" class="vegetable-card">
+                <div class="vegetable-image">
+                    <img src="https://images.unsplash.com/photo-1556801712-76c8eb07bbc9?w=600" alt="Lettuce"
+                        loading="lazy">
+                </div>
+                <div class="vegetable-content">
+                    <h3>Lettuce</h3>
+                    <span class="arrow-button">›</span>
+                </div>
+            </a>
+
+            <!-- 24. ZUCCHINI -->
+            <a href="products.html?category=zucchini" class="vegetable-card">
+                <div class="vegetable-image">
+                    <img src="https://images.unsplash.com/photo-1563252722-6434563a985d?w=600" alt="Zucchini"
+                        loading="lazy">
+                </div>
+                <div class="vegetable-content">
+                    <h3>Zucchini</h3>
+                    <span class="arrow-button">›</span>
+                </div>
+            </a>
+
+        </div>
+    </section>
+
+
+    <!-- =========================================
+         SIMPLE WEBSITE FOOTER
+         Update these links to match your pages.
+    ========================================== -->
+    <footer class="seveni-footer">
+        <div class="seveni-footer-inner">
+            <section class="seveni-footer-about">
+                <h3>SevenI</h3>
+                <p>Your everyday shopping destination. Explore fresh food, groceries and more, all in one place.</p>
+            </section>
+
+            <section>
+                <h4>Quick Links</h4>
+                <div class="seveni-footer-links">
+                    <a href="index.html">Home</a>
+                    <a href="#fresh-vegetables">Vegetables</a>
+                    <a href="fruits.html">Fruits</a>
+                    <a href="food-grains.html">Food &amp; Grains</a>
+                </div>
+            </section>
+
+            <section>
+                <h4>Customer Support</h4>
+                <div class="seveni-footer-links">
+                    <a href="#help">Help &amp; Support</a>
+                    <a href="#track-order">Track Order</a>
+                    <a href="#contact">Contact Us</a>
+                </div>
+            </section>
+        </div>
+
+        <div class="seveni-footer-bottom">
+            <span>© <span id="seveni-footer-year"></span> SevenI. All rights reserved.</span>
+            <span>Made for easy everyday shopping.</span>
+        </div>
+    </footer>
+    <script>
+        // Keep the copyright year up to date automatically.
+        document.getElementById("seveni-footer-year").textContent = new Date().getFullYear();
+
+        /* =====================================================
+           13. WEBSITE INTERACTIONS
+           This JavaScript connects the buttons and forms in the HTML.
+           Note: order tracking and cart/wishlist counts are front-end
+           demonstrations. A real store needs a backend/database.
+        ===================================================== */
+        document.addEventListener("DOMContentLoaded", () => {
+            // Short helper: find an element by its HTML id.
+            const get = (id) => document.getElementById(id);
+
+            // Open the existing help popup from the new header Contact button.
+            const helpModal = get("help-modal");
+            get("open-contact")?.addEventListener("click", () => {
+                helpModal?.classList.add("active");
+            });
+
+            // Close a popup when its close icon or dark backdrop is clicked.
+            document.querySelectorAll(".modal .close-modal").forEach((closeButton) => {
+                closeButton.addEventListener("click", () => {
+                    closeButton.closest(".modal")?.classList.remove("active");
+                });
+            });
+
+            document.querySelectorAll(".modal").forEach((modal) => {
+                modal.addEventListener("click", (event) => {
+                    if (event.target === modal) modal.classList.remove("active");
+                });
+            });
+
+            // Show a short message below the header.
+            const showMessage = (message) => {
+                const box = get("search-message");
+                if (!box) return;
+                box.textContent = message;
+                box.classList.add("show");
+                box.style.display = "block";
+            };
+
+            // PRODUCT SEARCH: search the vegetable cards already on this page.
+            const searchForm = get("search-form");
+            const searchInput = get("search-input");
+            const productCards = Array.from(
+                document.querySelectorAll("#fresh-vegetables .vegetable-card")
+            );
+
+            const runProductSearch = () => {
+                const query = (searchInput?.value || "").trim().toLocaleLowerCase();
+
+                // An empty search restores every product card.
+                if (!query) {
+                    productCards.forEach((card) => {
+                        card.hidden = false;
+                    });
+                    const messageBox = get("search-message");
+                    if (messageBox) {
+                        messageBox.textContent = "";
+                        messageBox.classList.remove("show");
+                        messageBox.style.display = "none";
+                    }
+                    return;
+                }
+
+                let matchCount = 0;
+
+                productCards.forEach((card) => {
+                    const heading = card.querySelector("h3")?.textContent || "";
+                    const imageAlt = card.querySelector("img")?.getAttribute("alt") || "";
+                    const categoryUrl = card.getAttribute("href") || "";
+                    const searchableText = `${heading} ${imageAlt} ${categoryUrl}`.toLocaleLowerCase();
+                    const isMatch = searchableText.includes(query);
+
+                    card.hidden = !isMatch;
+                    if (isMatch) matchCount += 1;
+                });
+
+                if (matchCount > 0) {
+                    showMessage(`${matchCount} product${matchCount === 1 ? "" : "s"} found for "${searchInput.value.trim()}".`);
+                    document.getElementById("fresh-vegetables")?.scrollIntoView({
+                        behavior: "smooth",
+                        block: "start"
+                    });
+                } else {
+                    showMessage(`No products found for "${searchInput.value.trim()}". Try another product name.`);
+                }
+            };
+
+            // Submit with the search button or Enter key.
+            searchForm?.addEventListener("submit", (event) => {
+                event.preventDefault();
+                runProductSearch();
+            });
+
+            // Also update results while the customer types.
+            searchInput?.addEventListener("input", () => {
+                if (!searchInput.value.trim()) {
+                    runProductSearch();
+                }
+            });
+        });
+
+
+
+
+
+
+
+
+
+
+
+        // =====================================================
+        // FRESH VEGETABLE CATEGORY LINKS
+        // The cards are normal links, so the browser opens the
+        // matching products.html?category=... page when clicked.
+        // =====================================================
+        document.querySelectorAll("#fresh-vegetables .vegetable-card").forEach((card) => {
+            card.addEventListener("click", () => {
+                const name = card.querySelector("h3")?.textContent?.trim();
+                if (name) console.log("Opening vegetable category:", name);
+            });
+        });
+
+
+    </script>
+
+</body>
+
+</html>
